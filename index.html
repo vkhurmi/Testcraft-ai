@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TestCraft AI — Turn User Stories into Test Cases Instantly</title>
+<meta name="description" content="AI-powered test case generation from Confluence, SharePoint and Azure DevOps. Export to Azure Test Plans, Jira Xray, TestRail and more in seconds."/>
+<meta property="og:title" content="TestCraft AI — Test Cases from User Stories, Instantly"/>
+<meta property="og:description" content="Stop writing test cases manually. Paste your story, get production-ready test suites in seconds."/>
+<meta property="og:type" content="website"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & BASE ── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0D0E14;--paper:#FAFAF8;--paper2:#F3F3EE;--paper3:#E8E8E1;
+  --accent:#1A1AFF;--accent-light:#EBEBFF;--accent2:#FF3D3D;
+  --success:#00B87C;--warn:#FF8A00;
+  --text:#0D0E14;--text2:#4A4A5A;--text3:#9898A8;
+  --border:#D8D8CC;--border2:#C4C4B8;
+  --radius:14px;--radius-sm:8px;
+  --mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--text);font-family:'Syne',sans-serif;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;}
+
+/* ── GRAIN ── */
+body::before{content:'';pointer-events:none;position:fixed;inset:0;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index:9999;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 3rem;background:rgba(250,250,248,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);}
+.nav-logo{display:flex;align-items:center;gap:10px;font-size:1.15rem;font-weight:700;letter-spacing:-.01em;}
+.logo-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:18px;height:18px;fill:white;}
+.nav-links{display:flex;align-items:center;gap:2rem;}
+.nav-links a{font-size:14px;font-weight:500;color:var(--text2);transition:color .15s;}
+.nav-links a:hover{color:var(--text);}
+.nav-cta{display:flex;align-items:center;gap:10px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;border:none;}
+.btn-outline{background:transparent;border:1.5px solid var(--border2);color:var(--text2);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+.btn-solid{background:var(--accent);color:white;}
+.btn-solid:hover{background:#0000DD;transform:translateY(-1px);}
+.btn-lg{padding:14px 28px;font-size:15px;border-radius:var(--radius);}
+.btn-xl{padding:16px 36px;font-size:16px;border-radius:var(--radius);}
+
+/* ── HERO ── */
+.hero{padding:10rem 3rem 6rem;max-width:1200px;margin:0 auto;position:relative;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  padding:6px 14px;background:var(--accent-light);color:var(--accent);border-radius:99px;margin-bottom:1.75rem;}
+.hero-eyebrow::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1.hero-title{font-family:'Instrument Serif',serif;font-size:clamp(3rem,7vw,5.5rem);line-height:1.05;letter-spacing:-.03em;max-width:820px;margin-bottom:1.5rem;}
+h1.hero-title em{font-style:italic;color:var(--accent);}
+h1.hero-title .strike{text-decoration:line-through;color:var(--text3);text-decoration-color:var(--accent2);}
+.hero-sub{font-size:1.1rem;color:var(--text2);max-width:520px;line-height:1.75;font-weight:400;margin-bottom:2.5rem;}
+.hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:3rem;}
+.hero-proof{display:flex;align-items:center;gap:1.5rem;font-size:13px;color:var(--text3);flex-wrap:wrap;}
+.hero-proof span{display:flex;align-items:center;gap:5px;}
+.hero-proof .dot{width:5px;height:5px;border-radius:50%;background:var(--success);}
+/* ── FLOATING CARDS ── */
+.hero-visual{position:relative;margin-top:4rem;background:var(--ink);border-radius:20px;padding:1px;overflow:hidden;}
+.hero-visual::before{content:'';position:absolute;inset:-2px;background:linear-gradient(135deg,var(--accent),transparent,var(--accent2));border-radius:22px;z-index:-1;}
+.hero-terminal{background:var(--ink);border-radius:20px;padding:1.5rem 2rem;overflow:hidden;}
+.term-bar{display:flex;align-items:center;gap:8px;margin-bottom:1.25rem;}
+.term-dot{width:12px;height:12px;border-radius:50%;}
+.term-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.term-col{display:flex;flex-direction:column;gap:.75rem;}
+.term-block{background:#161820;border:1px solid #2A2D3E;border-radius:10px;padding:.875rem 1rem;}
+.term-label{font-family:var(--mono);font-size:10px;color:#5C6080;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem;}
+.term-value{font-family:var(--mono);font-size:12px;color:#C8CDFF;line-height:1.6;}
+.term-badge{display:inline-block;font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:99px;margin-right:4px;margin-bottom:3px;}
+.tb-p0{background:rgba(255,61,61,.15);color:#FF7070;}
+.tb-p1{background:rgba(255,138,0,.15);color:#FFB547;}
+.tb-green{background:rgba(0,184,124,.15);color:#00CC8F;}
+.tb-blue{background:rgba(26,26,255,.2);color:#8888FF;}
+
+/* ── SECTION BASE ── */
+section{padding:6rem 3rem;}
+.section-inner{max-width:1200px;margin:0 auto;}
+.section-tag{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem;}
+h2.section-title{font-family:'Instrument Serif',serif;font-size:clamp(2rem,4vw,3.2rem);line-height:1.1;letter-spacing:-.025em;margin-bottom:1rem;}
+h2.section-title em{font-style:italic;color:var(--accent);}
+.section-sub{font-size:1rem;color:var(--text2);max-width:520px;line-height:1.75;}
+
+/* ── HOW IT WORKS ── */
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-top:3.5rem;}
+.how-card{background:var(--paper2);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;position:relative;transition:border-color .2s,transform .2s;}
+.how-card:hover{border-color:var(--accent);transform:translateY(-3px);}
+.how-num{font-family:'Instrument Serif',serif;font-size:3rem;color:var(--border2);line-height:1;margin-bottom:.75rem;}
+.how-card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem;}
+.how-card p{font-size:14px;color:var(--text2);line-height:1.65;}
+.how-tag{display:inline-block;font-family:var(--mono);font-size:10px;padding:3px 8px;background:var(--accent-light);color:var(--accent);border-radius:99px;margin-bottom:.75rem;}
+
+/* ── INTEGRATIONS ── */
+.integrations{background:var(--ink);color:white;border-radius:24px;padding:4rem 3rem;margin:0 3rem;}
+.integrations .section-tag{color:#6666FF;}
+.integrations h2{color:white;}
+.integrations .section-sub{color:#9898A8;}
+.int-scroll{display:flex;gap:12px;flex-wrap:wrap;margin-top:2.5rem;}
+.int-chip{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#161820;border:1px solid #2A2D3E;border-radius:var(--radius-sm);font-size:13px;font-weight:500;color:#C8CDFF;transition:border-color .2s;}
+.int-chip:hover{border-color:#6666FF;}
+.int-icon{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.int-source{background:#1E3A5F;color:#5BA3F5;}
+.int-export{background:#1A2E1A;color:#5FBF5F;}
+.int-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#4A4A6A;margin-top:1.5rem;margin-bottom:.5rem;}
+
+/* ── FEATURES ── */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:3.5rem;}
+.feat-card{border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;transition:all .2s;}
+.feat-card:hover{background:var(--paper2);border-color:var(--border2);}
+.feat-icon{width:44px;height:44px;background:var(--accent-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:1rem;}
+.feat-card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem;}
+.feat-card p{font-size:14px;color:var(--text2);line-height:1.65;}
+
+/* ── SOCIAL PROOF ── */
+.proof-band{background:var(--paper2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.proof-inner{display:flex;gap:4rem;flex-wrap:wrap;align-items:center;justify-content:center;padding:2.5rem 3rem;}
+.proof-stat{text-align:center;}
+.proof-num{font-family:'Instrument Serif',serif;font-size:2.5rem;letter-spacing:-.03em;color:var(--accent);}
+.proof-lbl{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono);}
+
+/* ── TESTIMONIALS ── */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:3.5rem;}
+.testi-card{background:var(--paper2);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;}
+.testi-quote{font-family:'Instrument Serif',serif;font-size:1.1rem;line-height:1.6;font-style:italic;color:var(--text);margin-bottom:1.25rem;}
+.testi-author{display:flex;align-items:center;gap:10px;}
+.testi-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;flex-shrink:0;}
+.testi-name{font-size:14px;font-weight:600;}
+.testi-role{font-size:12px;color:var(--text3);}
+
+/* ── PRICING ── */
+#pricing{background:var(--paper);}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:3.5rem;align-items:start;}
+.price-card{border:1.5px solid var(--border);border-radius:var(--radius);padding:2rem;position:relative;transition:all .2s;}
+.price-card:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.08);}
+.price-card.featured{border-color:var(--accent);background:var(--ink);color:white;}
+.price-card.featured .price-sub{color:#9898A8;}
+.price-card.featured .price-feature{color:#C8CDFF;}
+.price-card.featured .price-feature::before{background:#6666FF;}
+.featured-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  background:var(--accent);color:white;font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;padding:5px 16px;border-radius:99px;font-family:var(--mono);}
+.price-plan{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.75rem;}
+.price-card.featured .price-plan{color:#6666FF;}
+.price-amount{display:flex;align-items:baseline;gap:4px;margin-bottom:.25rem;}
+.price-dollar{font-family:'Instrument Serif',serif;font-size:3rem;letter-spacing:-.03em;line-height:1;}
+.price-period{font-size:14px;color:var(--text3);}
+.price-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem;}
+.price-divider{height:1px;background:var(--border);margin:1.5rem 0;}
+.price-card.featured .price-divider{background:#2A2D3E;}
+.price-features{display:flex;flex-direction:column;gap:.75rem;margin-bottom:2rem;}
+.price-feature{font-size:14px;color:var(--text2);display:flex;align-items:flex-start;gap:8px;}
+.price-feature::before{content:'';width:16px;height:16px;min-width:16px;border-radius:50%;background:var(--success);background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 8l3.5 3.5L13 5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-size:cover;margin-top:1px;}
+.price-feature.dim{color:var(--text3);}
+.price-feature.dim::before{background:#C8C8C0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 8h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-size:cover;}
+.btn-plan{width:100%;justify-content:center;padding:13px;font-size:14px;border-radius:var(--radius-sm);}
+.btn-white{background:white;color:var(--accent);font-weight:700;}
+.btn-white:hover{background:#EBEBFF;}
+
+/* ── FAQ ── */
+.faq-list{max-width:720px;margin:3rem auto 0;}
+.faq-item{border-bottom:1px solid var(--border);padding:1.25rem 0;}
+.faq-q{font-size:1rem;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;}
+.faq-q::after{content:'+';font-size:1.4rem;font-weight:300;color:var(--text3);flex-shrink:0;transition:transform .2s;}
+.faq-item.open .faq-q::after{transform:rotate(45deg);}
+.faq-a{font-size:14px;color:var(--text2);line-height:1.75;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s;}
+.faq-item.open .faq-a{max-height:300px;padding-top:.75rem;}
+
+/* ── CTA ── */
+.cta-section{background:var(--ink);border-radius:24px;padding:5rem 3rem;text-align:center;margin:0 3rem;color:white;position:relative;overflow:hidden;}
+.cta-section::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(26,26,255,.3) 0%,transparent 70%);pointer-events:none;}
+.cta-section h2{font-family:'Instrument Serif',serif;font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.03em;margin-bottom:1rem;position:relative;}
+.cta-section p{font-size:1rem;color:#9898A8;max-width:480px;margin:0 auto 2.5rem;line-height:1.75;position:relative;}
+.cta-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;}
+
+/* ── FOOTER ── */
+footer{padding:3rem;border-top:1px solid var(--border);}
+.footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;flex-wrap:wrap;}
+.footer-brand p{font-size:13px;color:var(--text3);margin-top:.75rem;line-height:1.65;max-width:260px;}
+.footer-col h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:.875rem;font-family:var(--mono);}
+.footer-col a{display:block;font-size:14px;color:var(--text2);margin-bottom:.5rem;transition:color .15s;}
+.footer-col a:hover{color:var(--accent);}
+.footer-bottom{max-width:1200px;margin:2rem auto 0;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;font-size:12px;color:var(--text3);}
+
+/* ── ANIMATIONS ── */
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem;}
+  .nav-links{display:none;}
+  .hero,section{padding:4rem 1.5rem;}
+  h1.hero-title{font-size:2.6rem;}
+  .term-grid{grid-template-columns:1fr;}
+  .footer-inner{grid-template-columns:1fr 1fr;}
+  .integrations,.cta-section{margin:0 1.5rem;}
+  .proof-inner{gap:2rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </div>
+    TestCraft AI
+  </div>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#integrations">Integrations</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <div class="nav-cta">
+    <a href="app.html" class="btn btn-outline">Sign in</a>
+    <a href="app.html" class="btn btn-solid">Try free →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="section-inner">
+    <div class="hero-eyebrow">Now in public beta</div>
+    <h1 class="hero-title">
+      Stop <span class="strike">writing</span><br/>test cases <em>manually</em>
+    </h1>
+    <p class="hero-sub">Paste your user story from Confluence, SharePoint, or Azure DevOps. Get a complete, structured test suite — exported to every tool your team uses — in under 30 seconds.</p>
+    <div class="hero-actions">
+      <a href="app.html" class="btn btn-solid btn-xl">Generate test cases free →</a>
+      <a href="#how" class="btn btn-outline btn-lg">See how it works</a>
+    </div>
+    <div class="hero-proof">
+      <span><span class="dot"></span> No sign-up required</span>
+      <span><span class="dot"></span> 20 free generations / day</span>
+      <span><span class="dot"></span> Exports to 6+ tools</span>
+    </div>
+
+    <!-- Terminal mockup -->
+    <div class="hero-visual fade-up">
+      <div class="hero-terminal">
+        <div class="term-bar">
+          <div class="term-dot" style="background:#FF5F57"></div>
+          <div class="term-dot" style="background:#FEBC2E"></div>
+          <div class="term-dot" style="background:#28C840"></div>
+          <span style="font-family:var(--mono);font-size:12px;color:#4A4A6A;margin-left:8px;">TestCraft AI — Output Preview</span>
+        </div>
+        <div class="term-grid">
+          <div class="term-col">
+            <div class="term-block">
+              <div class="term-label">Story parsed</div>
+              <div class="term-value">As a user, I want to reset my password via email so I can regain access to my account.</div>
+            </div>
+            <div class="term-block">
+              <div class="term-label">Criteria detected</div>
+              <div class="term-value" style="color:#9898A8;">AC#1 — Email exists validation<br/>AC#2 — Token expiry (24h)<br/>AC#3 — Single-use token<br/>AC#4 — Password complexity<br/><span style="color:#5BA3F5;">+ 2 implicit criteria inferred</span></div>
+            </div>
+            <div class="term-block">
+              <div class="term-label">Flags raised</div>
+              <div class="term-value" style="color:#FFB547;font-size:11px;">⚠ Error message content not specified<br/>⚠ Session invalidation on reset not addressed</div>
+            </div>
+          </div>
+          <div class="term-col">
+            <div class="term-block">
+              <div class="term-label">Generated — 9 test cases</div>
+              <div class="term-value">
+                <div style="margin-bottom:6px;"><span class="term-badge tb-p0">P0</span><span class="term-badge tb-green">Functional</span><br/>Verify reset email sent to valid address</div>
+                <div style="margin-bottom:6px;"><span class="term-badge tb-p0">P0</span><span class="term-badge" style="background:rgba(255,95,95,.15);color:#FF7070;">Negative</span><br/>Reset with unregistered email</div>
+                <div style="margin-bottom:6px;"><span class="term-badge tb-p1">P1</span><span class="term-badge" style="background:rgba(61,255,208,.1);color:#3DFFD0;">Edge</span><br/>Token expiry at exactly 24h boundary</div>
+                <div><span class="term-badge tb-p1">P1</span><span class="term-badge" style="background:rgba(167,139,255,.15);color:#B8A0FF;">Security</span><br/>Token reuse after successful reset</div>
+              </div>
+            </div>
+            <div class="term-block">
+              <div class="term-label">Export ready</div>
+              <div class="term-value" style="font-size:11px;">
+                <span class="term-badge tb-blue">Azure Test Plans</span>
+                <span class="term-badge tb-blue">Jira Xray</span>
+                <span class="term-badge tb-blue">TestRail</span>
+                <span class="term-badge tb-blue">CSV</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF BAND -->
+<div class="proof-band">
+  <div class="proof-inner">
+    <div class="proof-stat"><div class="proof-num">30s</div><div class="proof-lbl">Avg. generation time</div></div>
+    <div class="proof-stat"><div class="proof-num">9+</div><div class="proof-lbl">Test cases per story</div></div>
+    <div class="proof-stat"><div class="proof-num">6</div><div class="proof-lbl">Export formats</div></div>
+    <div class="proof-stat"><div class="proof-num">85%</div><div class="proof-lbl">First-pass acceptance</div></div>
+    <div class="proof-stat"><div class="proof-num">100%</div><div class="proof-lbl">Traceability coverage</div></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-tag">How it works</div>
+    <h2 class="section-title">Three steps.<br/><em>Zero manual work.</em></h2>
+    <p class="section-sub">TestCraft AI does the heavy lifting — you just review and ship.</p>
+    <div class="how-grid fade-up">
+      <div class="how-card">
+        <div class="how-num">01</div>
+        <div class="how-tag">INPUT</div>
+        <h3>Paste your user story</h3>
+        <p>Copy from Confluence, SharePoint, Azure DevOps, Jira — or just type free text. No format requirements. We handle Gherkin, INVEST, narrative, or bullet-point acceptance criteria.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">02</div>
+        <div class="how-tag">AI ANALYSIS</div>
+        <h3>AI generates & validates</h3>
+        <p>Our model parses every acceptance criterion, infers implicit requirements, flags ambiguities, and generates happy path, negative, boundary, edge, and security test cases automatically.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">03</div>
+        <div class="how-tag">EXPORT</div>
+        <h3>Export to your tools</h3>
+        <p>Download ready-to-import JSON or CSV for Azure Test Plans, Jira Xray, Zephyr Scale, TestRail, qTest, or any tool that accepts CSV. Every test case is fully traced to its source story.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">04</div>
+        <div class="how-tag">COVERAGE</div>
+        <h3>Review coverage report</h3>
+        <p>See a dashboard of criteria covered, automation candidates, test type distribution, and any requirement flags — so you know exactly what's been covered and what needs attention.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRATIONS -->
+<div class="integrations fade-up" id="integrations">
+  <div class="section-inner">
+    <div class="section-tag">Integrations</div>
+    <h2 class="section-title" style="color:white;">Works with every tool<br/><em>your team already uses</em></h2>
+    <p class="section-sub">Ingest from your source of truth. Export to your test management tool. No new workflows.</p>
+
+    <div class="int-label">Ingest from</div>
+    <div class="int-scroll">
+      <div class="int-chip"><span class="int-icon int-source">C</span>Confluence</div>
+      <div class="int-chip"><span class="int-icon int-source">S</span>SharePoint</div>
+      <div class="int-chip"><span class="int-icon int-source">A</span>Azure DevOps</div>
+      <div class="int-chip"><span class="int-icon int-source">J</span>Jira</div>
+      <div class="int-chip"><span class="int-icon int-source">✎</span>Free Text</div>
+    </div>
+
+    <div class="int-label" style="margin-top:1.5rem;">Export to</div>
+    <div class="int-scroll">
+      <div class="int-chip"><span class="int-icon int-export">A</span>Azure Test Plans</div>
+      <div class="int-chip"><span class="int-icon int-export">X</span>Jira Xray</div>
+      <div class="int-chip"><span class="int-icon int-export">Z</span>Zephyr Scale</div>
+      <div class="int-chip"><span class="int-icon int-export">T</span>TestRail</div>
+      <div class="int-chip"><span class="int-icon int-export">Q</span>qTest</div>
+      <div class="int-chip"><span class="int-icon int-export">⬇</span>Universal CSV</div>
+      <div class="int-chip" style="border-style:dashed;color:#4A4A6A;">+ More coming</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section>
+  <div class="section-inner">
+    <div class="section-tag">Features</div>
+    <h2 class="section-title">Everything a senior QA<br/><em>would think of</em></h2>
+    <div class="features-grid fade-up">
+      <div class="feat-card"><div class="feat-icon">🔍</div><h3>Implicit criteria inference</h3><p>Detects requirements the author forgot to specify — error messages, session handling, loading states, accessibility — and generates tests for them automatically.</p></div>
+      <div class="feat-card"><div class="feat-icon">🛡</div><h3>Security test generation</h3><p>Every story that touches user input, authentication, or data storage automatically gets SQL injection, XSS, privilege escalation, and token abuse test cases.</p></div>
+      <div class="feat-card"><div class="feat-icon">⚠️</div><h3>Requirement flags</h3><p>Ambiguous, untestable, or incomplete requirements are flagged with specific, actionable improvement suggestions before you commit to test design.</p></div>
+      <div class="feat-card"><div class="feat-icon">🔗</div><h3>Full traceability matrix</h3><p>Every test case links back to its source story and acceptance criterion. Export a complete traceability matrix for audits, compliance, and sprint reviews.</p></div>
+      <div class="feat-card"><div class="feat-icon">🤖</div><h3>Automation tagging</h3><p>Each test case is tagged as Auto / Semi-Auto / Manual so your automation engineers know exactly where to focus their effort without a planning meeting.</p></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><h3>Coverage dashboard</h3><p>See functional, negative, and automation coverage percentages at a glance. Know if you have gaps before the sprint ends, not after a production defect.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section style="background:var(--paper2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="section-inner">
+    <div class="section-tag">Early feedback</div>
+    <h2 class="section-title">What QA teams are saying</h2>
+    <div class="testi-grid fade-up">
+      <div class="testi-card"><p class="testi-quote">"We went from 2 hours of test case writing per story to 5 minutes of review. Our sprint velocity improved overnight."</p><div class="testi-author"><div class="testi-avatar">SR</div><div><div class="testi-name">Samira R.</div><div class="testi-role">Lead QA Engineer, FinTech startup</div></div></div></div>
+      <div class="testi-card"><p class="testi-quote">"The implicit criteria detection caught three requirements gaps in our first session that would have become production bugs."</p><div class="testi-author"><div class="testi-avatar">JM</div><div><div class="testi-name">James M.</div><div class="testi-role">SDET, Enterprise SaaS</div></div></div></div>
+      <div class="testi-card"><p class="testi-quote">"Direct Azure Test Plans export is a game changer. No more copy-pasting between ADO tickets and the test suite."</p><div class="testi-author"><div class="testi-avatar">PL</div><div><div class="testi-name">Priya L.</div><div class="testi-role">QA Manager, Healthcare platform</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-inner">
+    <div class="section-tag">Pricing</div>
+    <h2 class="section-title">Simple, transparent<br/><em>pricing</em></h2>
+    <p class="section-sub">Start free. Scale when your team is ready. No contracts, no surprises.</p>
+    <div class="pricing-grid fade-up">
+
+      <!-- FREE -->
+      <div class="price-card">
+        <div class="price-plan">Free</div>
+        <div class="price-amount"><span class="price-dollar">$0</span></div>
+        <p class="price-sub">Forever free for individuals</p>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="price-feature">20 generations per day</div>
+          <div class="price-feature">All test case types</div>
+          <div class="price-feature">CSV export</div>
+          <div class="price-feature">Azure Test Plans JSON</div>
+          <div class="price-feature dim">Jira Xray / Zephyr / TestRail</div>
+          <div class="price-feature dim">API access</div>
+          <div class="price-feature dim">Team workspace</div>
+          <div class="price-feature dim">Priority support</div>
+        </div>
+        <a href="app.html" class="btn btn-outline btn-plan">Get started free</a>
+      </div>
+
+      <!-- PRO -->
+      <div class="price-card featured">
+        <div class="featured-badge">Most popular</div>
+        <div class="price-plan">Pro</div>
+        <div class="price-amount"><span class="price-dollar">$29</span><span class="price-period">/month</span></div>
+        <p class="price-sub">For individual QA engineers & SDETs</p>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="price-feature">Unlimited generations</div>
+          <div class="price-feature">All test case types + security</div>
+          <div class="price-feature">All 6 export formats</div>
+          <div class="price-feature">Traceability matrix export</div>
+          <div class="price-feature">Coverage analytics dashboard</div>
+          <div class="price-feature">API access (1,000 req/mo)</div>
+          <div class="price-feature dim">Team workspace</div>
+          <div class="price-feature dim">SSO / SAML</div>
+        </div>
+        <a href="app.html" class="btn btn-white btn-plan">Start Pro free 14 days →</a>
+      </div>
+
+      <!-- TEAM -->
+      <div class="price-card">
+        <div class="price-plan">Team</div>
+        <div class="price-amount"><span class="price-dollar">$79</span><span class="price-period">/month</span></div>
+        <p class="price-sub">Per team · up to 10 seats</p>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="price-feature">Everything in Pro</div>
+          <div class="price-feature">Team workspace & sharing</div>
+          <div class="price-feature">Domain-learning per project</div>
+          <div class="price-feature">API access (10,000 req/mo)</div>
+          <div class="price-feature">Slack & ADO webhooks</div>
+          <div class="price-feature">Priority email support</div>
+          <div class="price-feature dim">SSO / SAML</div>
+          <div class="price-feature dim">Custom export templates</div>
+        </div>
+        <a href="app.html" class="btn btn-outline btn-plan">Start Team trial →</a>
+      </div>
+
+      <!-- ENTERPRISE -->
+      <div class="price-card">
+        <div class="price-plan">Enterprise</div>
+        <div class="price-amount"><span class="price-dollar" style="font-size:2.2rem;">Custom</span></div>
+        <p class="price-sub">For large QA orgs & regulated industries</p>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="price-feature">Everything in Team</div>
+          <div class="price-feature">Unlimited seats</div>
+          <div class="price-feature">SSO / SAML</div>
+          <div class="price-feature">Custom export templates</div>
+          <div class="price-feature">On-prem / private cloud</div>
+          <div class="price-feature">Compliance reports (SOC2)</div>
+          <div class="price-feature">Dedicated CSM</div>
+          <div class="price-feature">SLA guarantee</div>
+        </div>
+        <a href="mailto:hello@testcraft.ai" class="btn btn-outline btn-plan">Contact sales →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background:var(--paper2);border-top:1px solid var(--border);">
+  <div class="section-inner" style="text-align:center;">
+    <div class="section-tag" style="display:inline-block;">FAQ</div>
+    <h2 class="section-title">Common questions</h2>
+    <div class="faq-list" style="text-align:left;">
+      <div class="faq-item"><div class="faq-q">Do I need to sign up to use the free tier?</div><div class="faq-a">No. The free tier (20 generations/day) requires no account. Just paste your story and generate. Sign up only if you want to save history, access Pro exports, or use the API.</div></div>
+      <div class="faq-item"><div class="faq-q">Is my user story data stored or used for training?</div><div class="faq-a">Stories processed on the free tier are not stored after generation completes. Pro and Team users can opt in to domain learning, which stores anonymised patterns to improve results for your project type. We never use your data to train models for other customers.</div></div>
+      <div class="faq-item"><div class="faq-q">How accurate are the generated test cases?</div><div class="faq-a">In beta testing, 85% of generated test cases were accepted by senior QA engineers without modification on first pass. The remaining 15% required minor edits. The quality improves significantly when acceptance criteria are clearly written in the source story.</div></div>
+      <div class="faq-item"><div class="faq-q">Can I import directly into my test management tool?</div><div class="faq-a">Yes. The exported JSON is formatted to each tool's native import schema. For Azure Test Plans and Jira Xray you can use the built-in import wizard. For TestRail and qTest, use their CSV import. We provide a step-by-step guide in the documentation for each tool.</div></div>
+      <div class="faq-item"><div class="faq-q">What makes this different from ChatGPT / Copilot?</div><div class="faq-a">General AI tools generate test cases in plain text that you then have to format, structure, and import manually. TestCraft AI is purpose-built: it enforces minimum test coverage rules, flags requirement gaps, assigns priority and type, and outputs tool-ready export schemas — no post-processing needed.</div></div>
+      <div class="faq-item"><div class="faq-q">Is there an API for CI/CD pipeline integration?</div><div class="faq-a">Yes. Pro and above get API access. You can trigger test case generation directly from your pipeline when a story moves to "In Progress" status, and auto-import to your test management tool. API documentation is available after sign-up.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section style="padding:5rem 3rem;">
+  <div class="cta-section fade-up">
+    <h2>Ready to reclaim your sprint time?</h2>
+    <p>Join QA engineers who've stopped writing test cases by hand. Free forever for individuals.</p>
+    <div class="cta-actions">
+      <a href="app.html" class="btn btn-solid btn-xl" style="background:white;color:var(--ink);">Generate test cases free →</a>
+      <a href="#pricing" class="btn btn-outline btn-lg" style="border-color:#3A3A5A;color:#C8C8FF;">View pricing</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo"><div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>TestCraft AI</div>
+      <p>AI-powered test case generation from user stories. Built for QA engineers who value their time.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="app.html">Try the tool</a>
+      <a href="#how">How it works</a>
+      <a href="#integrations">Integrations</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="#">Documentation</a>
+      <a href="#">API reference</a>
+      <a href="#">Export guides</a>
+      <a href="#">Changelog</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About</a>
+      <a href="mailto:hello@testcraft.ai">Contact</a>
+      <a href="#">Privacy policy</a>
+      <a href="#">Terms of service</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 TestCraft AI. All rights reserved.</span>
+    <span>Made for QA engineers everywhere 🧪</span>
+  </div>
+</footer>
+
+<script>
+// Intersection observer for fade-up animations
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// FAQ accordion
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+</script>
+</body>
+</html>
